@@ -20,6 +20,18 @@
 
 ---
 
+## Screenshots
+
+| Home | Chats | Conversation | Nodes |
+| :---: | :---: | :---: | :---: |
+| ![Home](docs/screens/01-home.png) | ![Chats](docs/screens/02-chats.png) | ![Conversation](docs/screens/03-conversation.png) | ![Nodes](docs/screens/04-nodes.png) |
+
+| Spectrum | Map & GPS | Mesh Tools | Settings |
+| :---: | :---: | :---: | :---: |
+| ![Spectrum](docs/screens/05-spectrum.png) | ![Map](docs/screens/06-map.png) | ![Tools](docs/screens/07-tools.png) | ![Settings](docs/screens/08-settings.png) |
+
+---
+
 ## Install & Auto-Update (Obtainium)
 
 1. Install **Obtainium** on your Android device.

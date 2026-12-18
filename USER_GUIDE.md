@@ -17,6 +17,8 @@ Tap the **Connect** pill in the top-right corner of the **Home** screen to choos
 
 ## 2. Home Dashboard & Background Banner
 
+![Home Dashboard](docs/screens/01-home.png)
+
 - **Clock & Grid:** Displays local time, date, Maidenhead grid square, and calculated Sunrise (`↑`) / Sunset (`↓`) times.
 - **Advert:** Broadcasts a flood advertisement on the mesh.
 - **Tools:** Opens the **Mesh Tools** sheet (Wardrive, Range Test, Line of Sight / Fresnel Zone, Check-In Beacon, Trace Path, Export CSV).
@@ -25,6 +27,10 @@ Tap the **Connect** pill in the top-right corner of the **Home** screen to choos
 ---
 
 ## 3. Chats & Channels
+
+| Chats Inbox | Conversation |
+| :---: | :---: |
+| ![Chats](docs/screens/02-chats.png) | ![Conversation](docs/screens/03-conversation.png) |
 
 - **Filter & Search:** Filter by `All`, `Unread`, `Channels`, `Direct`, or `Rooms`, or search by name/message. Long-press any thread to mute/unmute notifications.
 - **Join / Create Channel (`+`):**
@@ -40,6 +46,8 @@ Tap the **Connect** pill in the top-right corner of the **Home** screen to choos
 
 ## 4. Nodes & Repeater / Room Admin
 
+![Nodes](docs/screens/04-nodes.png)
+
 - **Browse & Sort:** Filter by `All`, `Companions`, `Repeaters`, `Rooms`, `Favorites`, or `Blocked`, and tap **Sort** to cycle `Recent` → `Name` → `Distance`.
 - **Scan Contact QR:** Tap the QR icon in the top bar to scan a `meshcore://` contact QR code.
 - **Node Detail:**
@@ -51,6 +59,8 @@ Tap the **Connect** pill in the top-right corner of the **Home** screen to choos
 
 ## 5. Spectrum & Traffic
 
+![Spectrum](docs/screens/05-spectrum.png)
+
 - **5 Chart Styles:** Switch between `Modern`, `Radio Screen`, `Analyzer`, `Waterfall`, and `Line Chart`.
 - **Tap-to-Inspect:** Tap anywhere on the chart to see that moment's RSSI level, margin above the noise floor, and age.
 - **Traffic Tab:** Lists up to 2,048 received packets with RSSI/SNR stats. Tap any packet to inspect its audience (`Direct`, `Group Channel`, `Node Advertisement`, etc.) and raw hex.
@@ -58,6 +68,8 @@ Tap the **Connect** pill in the top-right corner of the **Home** screen to choos
 ---
 
 ## 6. Maps, Offline `.mbtiles`, Trips & Compass HUD
+
+![Map & GPS](docs/screens/06-map.png)
 
 - **Map Layers:** Tap the layers button to cycle `Standard`, `Satellite`, and `Topo`.
 - **Offline Maps & `.mbtiles`:**
@@ -71,6 +83,8 @@ Tap the **Connect** pill in the top-right corner of the **Home** screen to choos
 
 ## 7. Mesh Tools
 
+![Mesh Tools](docs/screens/07-tools.png)
+
 Open **Home › Tools**:
 - **Wardrive Mode:** Sends periodic flood adverts (`15s`) while moving to map heard nodes.
 - **Range Test Mode:** Sends numbered GPS-tagged pings (`Range #N @ <Grid>`), logs RSSI/SNR, and exports results as CSV.
@@ -80,6 +94,8 @@ Open **Home › Tools**:
 ---
 
 ## 8. Home Screen Widget, Android Auto & Settings
+
+![Settings](docs/screens/08-settings.png)
 
 - **Home Screen Widget (`4×3`):** Add the **Waymark Mesh** widget to your Android launcher to see connection status, battery, noise floor, unread count, recent channels/messages, nearby repeaters/nodes, and a one-tap **Advert** button.
 - **Android Auto:** Supports `CarAppService` dashboard views and `MessagingStyle` voice-reply notifications.
