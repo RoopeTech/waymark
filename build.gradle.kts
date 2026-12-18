@@ -5,6 +5,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization") version "2.0.21" apply false
 }
 
-subprojects {
-    layout.buildDirectory.set(file("${System.getProperty("java.io.tmpdir")}/WaymarkBuild/${project.name}"))
+if (rootDir.absolutePath.contains("OneDrive")) {
+    subprojects {
+        layout.buildDirectory.set(file("${System.getProperty("java.io.tmpdir")}/WaymarkBuild/${project.name}"))
+    }
 }
