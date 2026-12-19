@@ -230,19 +230,29 @@ class BleTransport(
         }
 
         _connectionState.value = ConnectionState.CONNECTING
-        _statusMessage.value = "Connecting to $address..."
-        val deferred = CompletableDeferred<Boolean>()
-        readyDeferred = deferred
+        repeat(3) { attempt ->
+            _statusMessage.value = if (attempt == 0) "Connecting to $address..." else "Retrying BLE (${attempt + 1}/3)..."
+            val deferred = CompletableDeferred<Boolean>()
+            readyDeferred = deferred
 
-        gatt = device.connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+            gatt = device.connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
 
-        return withTimeoutOrNull(15_000L) {
-            deferred.await()
-        } ?: run {
-            _statusMessage.value = "BLE connection timed out"
-            disconnect()
-            false
+            val ok = withTimeoutOrNull(12_000L) {
+                deferred.await()
+            } ?: false
+
+            if (ok) return true
+            try {
+                gatt?.disconnect()
+                gatt?.close()
+            } catch (_: Exception) {
+            }
+            gatt = null
+            if (attempt < 2) delay(1500L)
         }
+        _statusMessage.value = "BLE connection failed"
+        _connectionState.value = ConnectionState.DISCONNECTED
+        return false
     }
 
     override suspend fun sendFrame(frame: ByteArray): Boolean = writeMutex.withLock {

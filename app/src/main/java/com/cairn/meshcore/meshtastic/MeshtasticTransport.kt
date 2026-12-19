@@ -235,13 +235,23 @@ class MeshtasticBleTransport(
         val adapter = bluetoothManager?.adapter ?: return false
         val device = try { adapter.getRemoteDevice(address) } catch (_: Exception) { return false }
         _connectionState.value = ConnectionState.CONNECTING
-        val def = CompletableDeferred<Boolean>()
-        readyDeferred = def
-        gatt = device.connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
-        return withTimeoutOrNull(15_000L) { def.await() } ?: run {
-            disconnect()
-            false
+        repeat(3) { attempt ->
+            _statusMessage.value = if (attempt == 0) "Connecting Meshtastic BLE..." else "Retrying Meshtastic BLE (${attempt + 1}/3)..."
+            val def = CompletableDeferred<Boolean>()
+            readyDeferred = def
+            gatt = device.connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+            val ok = withTimeoutOrNull(12_000L) { def.await() } ?: false
+            if (ok) return true
+            try {
+                gatt?.disconnect()
+                gatt?.close()
+            } catch (_: Exception) {
+            }
+            gatt = null
+            if (attempt < 2) delay(1500L)
         }
+        _connectionState.value = ConnectionState.DISCONNECTED
+        return false
     }
 
     override suspend fun sendToRadio(protoBytes: ByteArray): Boolean {
