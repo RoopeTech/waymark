@@ -13,8 +13,8 @@ android {
         applicationId = "com.waymark.meshcore"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.1.0-beta5"
+        versionCode = 8
+        versionName = "1.1.0-beta6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -29,10 +29,13 @@ android {
 
     signingConfigs {
         getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+            val ciKeystore = System.getenv("WAYMARK_KEYSTORE_PATH")
+            if (!ciKeystore.isNullOrBlank() && file(ciKeystore).exists()) {
+                storeFile = file(ciKeystore)
+                storePassword = System.getenv("WAYMARK_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("WAYMARK_KEY_ALIAS")
+                keyPassword = System.getenv("WAYMARK_KEY_PASSWORD")
+            }
         }
     }
 

@@ -17,7 +17,16 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Decode Keystore from Secret
+        if: ${{ secrets.WAYMARK_KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.WAYMARK_KEYSTORE_BASE64 }}" | base64 -d > app/ci.keystore
       - name: Build Debug APK & Run Unit Tests
+        env:
+          WAYMARK_KEYSTORE_PATH: ${{ secrets.WAYMARK_KEYSTORE_BASE64 != '' && 'ci.keystore' || '' }}
+          WAYMARK_KEYSTORE_PASSWORD: ${{ secrets.WAYMARK_KEYSTORE_PASSWORD }}
+          WAYMARK_KEY_ALIAS: ${{ secrets.WAYMARK_KEY_ALIAS }}
+          WAYMARK_KEY_PASSWORD: ${{ secrets.WAYMARK_KEY_PASSWORD }}
         run: gradle testDebugUnitTest assembleDebug --no-daemon
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
