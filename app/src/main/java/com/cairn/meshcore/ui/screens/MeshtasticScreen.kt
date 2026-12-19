@@ -8,7 +8,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
@@ -38,10 +40,21 @@ fun MeshtasticAreaScreen(repository: MeshtasticRepository) {
     val myNodeNum by repository.myNodeNum.collectAsState()
     val bleDevices by repository.bleScanner.devices.collectAsState()
     val isScanning by repository.bleScanner.isScanning.collectAsState()
+    val mqttConnected by repository.mqttClient.connected.collectAsState()
+    val mqttStatus by repository.mqttClient.status.collectAsState()
+    val mqttLog by repository.mqttLog.collectAsState()
 
     var subTab by remember { mutableIntStateOf(0) }
     var draft by remember { mutableStateOf("") }
     var tcpHost by remember { mutableStateOf("192.168.1.100") }
+
+    var mqttEnabled by remember { mutableStateOf(true) }
+    var mqttServer by remember { mutableStateOf("mqtt.meshtastic.org") }
+    var mqttUser by remember { mutableStateOf("meshdev") }
+    var mqttPass by remember { mutableStateOf("large4cats") }
+    var mqttRoot by remember { mutableStateOf("msh/US") }
+    var mqttEncrypt by remember { mutableStateOf(true) }
+    var mqttProxy by remember { mutableStateOf(true) }
 
     val blePermLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -77,15 +90,16 @@ fun MeshtasticAreaScreen(repository: MeshtasticRepository) {
                     ConnectionState.CONNECTING -> "Connecting..."
                     else -> "Connect"
                 },
-                onClick = { subTab = 2 }
+                onClick = { subTab = 3 }
             )
         }
 
         Spacer(Modifier.height(8.dp))
         TabRow(selectedTabIndex = subTab, containerColor = p.surface, contentColor = p.secondary) {
-            Tab(selected = subTab == 0, onClick = { subTab = 0 }, text = { Text("Chats", maxLines = 1) })
-            Tab(selected = subTab == 1, onClick = { subTab = 1 }, text = { Text("Nodes (${nodes.size})", maxLines = 1) })
-            Tab(selected = subTab == 2, onClick = { subTab = 2 }, text = { Text("Connect", maxLines = 1) })
+            Tab(selected = subTab == 0, onClick = { subTab = 0 }, text = { Text("Chats", maxLines = 1, fontSize = 12.sp) })
+            Tab(selected = subTab == 1, onClick = { subTab = 1 }, text = { Text("Nodes (${nodes.size})", maxLines = 1, fontSize = 12.sp) })
+            Tab(selected = subTab == 2, onClick = { subTab = 2 }, text = { Text("MQTT", maxLines = 1, fontSize = 12.sp) })
+            Tab(selected = subTab == 3, onClick = { subTab = 3 }, text = { Text("Connect", maxLines = 1, fontSize = 12.sp) })
         }
         Spacer(Modifier.height(10.dp))
 
@@ -184,8 +198,111 @@ fun MeshtasticAreaScreen(repository: MeshtasticRepository) {
             }
 
             2 -> {
+                // Meshtastic MQTT Setup & Client Proxy
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    CairnCard(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text("MQTT Proxy & Radio Config", fontWeight = FontWeight.Bold, color = p.textPrimary)
+                                Text(mqttStatus, fontSize = 11.sp, color = if (mqttConnected) p.accent else p.textSecondary)
+                            }
+                            Switch(checked = mqttEnabled, onCheckedChange = { mqttEnabled = it })
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = mqttServer,
+                            onValueChange = { mqttServer = it },
+                            label = { Text("Broker Address") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = mqttUser,
+                                onValueChange = { mqttUser = it },
+                                label = { Text("Username") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedTextField(
+                                value = mqttPass,
+                                onValueChange = { mqttPass = it },
+                                label = { Text("Password") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        OutlinedTextField(
+                            value = mqttRoot,
+                            onValueChange = { mqttRoot = it },
+                            label = { Text("Root Topic (e.g. msh/US)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Encryption Enabled", fontSize = 13.sp, color = p.textPrimary)
+                            Switch(checked = mqttEncrypt, onCheckedChange = { mqttEncrypt = it })
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Phone MQTT Client Proxy", fontSize = 13.sp, color = p.textPrimary)
+                            Switch(checked = mqttProxy, onCheckedChange = { mqttProxy = it })
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = {
+                                repository.applyMqttConfig(
+                                    enabled = mqttEnabled,
+                                    address = mqttServer.trim(),
+                                    username = mqttUser.trim(),
+                                    password = mqttPass,
+                                    encryptionEnabled = mqttEncrypt,
+                                    rootTopic = mqttRoot.trim(),
+                                    proxyToClientEnabled = mqttProxy
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = p.secondary)
+                        ) {
+                            Text("Save & Connect MQTT")
+                        }
+                    }
+
+                    if (mqttLog.isNotEmpty()) {
+                        CairnCard(modifier = Modifier.fillMaxWidth()) {
+                            Text("MQTT Proxy Traffic", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = p.accent)
+                            Spacer(Modifier.height(4.dp))
+                            mqttLog.take(10).forEach { line ->
+                                Text(line, fontSize = 11.sp, color = p.textSecondary)
+                            }
+                        }
+                    }
+                }
+            }
+
+            3 -> {
                 // Meshtastic Connection (BLE / TCP:4403 / Sim)
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     if (connState != ConnectionState.DISCONNECTED) {
                         OutlinedButton(onClick = { repository.disconnect() }, modifier = Modifier.fillMaxWidth()) {
                             Text("Disconnect Meshtastic", color = p.danger)
@@ -223,7 +340,7 @@ fun MeshtasticAreaScreen(repository: MeshtasticRepository) {
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("${d.name} (${d.rssi} dBm)", color = p.textPrimary)
+                                Text("${d.name} • ${d.address} (${d.rssi} dBm)", color = p.textPrimary, fontSize = 12.sp)
                             }
                         }
                     }

@@ -92,6 +92,12 @@ object MeshtasticProto {
             val tempC: Float?
         ) : FromRadioEvent
         data class ConfigComplete(val configId: Long) : FromRadioEvent
+        data class MqttProxyMsg(
+            val topic: String,
+            val data: ByteArray,
+            val text: String,
+            val retained: Boolean
+        ) : FromRadioEvent
     }
 
     // --- Serial / TCP Stream Framing (0x94 0xC3 + uint16_be length) ---
@@ -198,6 +204,63 @@ object MeshtasticProto {
         }.toByteArray()
     }
 
+    fun buildMqttProxyToRadio(topic: String, data: ByteArray, retained: Boolean = false): ByteArray {
+        val proxy = ProtoWire.Writer().apply {
+            writeString(1, topic)
+            writeBytes(2, data)
+            writeBool(4, retained)
+        }.toByteArray()
+        return ProtoWire.Writer().apply {
+            writeBytes(5, proxy)
+        }.toByteArray()
+    }
+
+    fun buildSetMqttModuleConfig(
+        myNodeNum: Long,
+        enabled: Boolean,
+        address: String,
+        username: String,
+        password: String,
+        encryptionEnabled: Boolean,
+        rootTopic: String,
+        proxyToClientEnabled: Boolean
+    ): ByteArray {
+        val mqttCfg = ProtoWire.Writer().apply {
+            writeBool(1, enabled)
+            writeString(2, address)
+            writeString(3, username)
+            writeString(4, password)
+            writeBool(5, encryptionEnabled)
+            writeString(8, rootTopic)
+            writeBool(9, proxyToClientEnabled)
+        }.toByteArray()
+
+        val moduleCfg = ProtoWire.Writer().apply {
+            writeBytes(5, mqttCfg) // ModuleConfig.mqtt = 5
+        }.toByteArray()
+
+        val adminMsg = ProtoWire.Writer().apply {
+            writeBytes(34, moduleCfg) // AdminMessage.set_module_config = 34
+        }.toByteArray()
+
+        val dataBytes = ProtoWire.Writer().apply {
+            writeInt32(1, PORT_ADMIN)
+            writeBytes(2, adminMsg)
+            writeBool(3, true)
+        }.toByteArray()
+
+        val packetBytes = ProtoWire.Writer().apply {
+            writeFixed32(2, myNodeNum.toInt())
+            writeBytes(4, dataBytes)
+            writeFixed32(6, (System.currentTimeMillis() and 0x7FFFFFFF).toInt())
+            writeBool(10, true)
+        }.toByteArray()
+
+        return ProtoWire.Writer().apply {
+            writeBytes(1, packetBytes)
+        }.toByteArray()
+    }
+
     // --- FromRadio Decoder ---
 
     fun decodeFromRadio(data: ByteArray): List<FromRadioEvent> {
@@ -215,6 +278,14 @@ object MeshtasticProto {
                 4 -> decodeNodeInfo(f.bytes)?.let { events.add(FromRadioEvent.Node(it)) }
                 7 -> events.add(FromRadioEvent.ConfigComplete(f.varint))
                 10 -> decodeChannel(f.bytes)?.let { events.add(FromRadioEvent.Channel(it)) }
+                12 -> {
+                    val mf = ProtoWire.readFields(f.bytes)
+                    val topic = mf.firstOrNull { it.number == 1 }?.asString ?: ""
+                    val payload = mf.firstOrNull { it.number == 2 }?.bytes ?: ByteArray(0)
+                    val text = mf.firstOrNull { it.number == 3 }?.asString ?: ""
+                    val retained = (mf.firstOrNull { it.number == 4 }?.varint ?: 0L) != 0L
+                    events.add(FromRadioEvent.MqttProxyMsg(topic, payload, text, retained))
+                }
             }
         }
         return events

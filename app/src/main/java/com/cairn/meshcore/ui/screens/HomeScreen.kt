@@ -97,7 +97,7 @@ fun HomeScreen(
         ) {
             Column {
                 Text(
-                    text = "WAYMARK",
+                    text = "MESHCORE",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 2.sp,

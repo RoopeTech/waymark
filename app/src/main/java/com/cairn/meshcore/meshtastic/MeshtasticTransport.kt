@@ -61,12 +61,17 @@ class MeshtasticBleScanner(private val context: Context) {
         val callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
                 val dev = result.device ?: return
-                val name = result.scanRecord?.deviceName ?: dev.name ?: "Meshtastic BLE"
+                val rawName = result.scanRecord?.deviceName ?: dev.name
                 val hasMesh = result.scanRecord?.serviceUuids?.any {
                     it.uuid == MeshtasticProto.BLE_SERVICE_UUID
                 } == true
-                if (hasMesh || name.contains("Meshtastic", ignoreCase = true) || name.contains("Mesh", ignoreCase = true)) {
-                    foundMap[dev.address] = DiscoveredDevice(name, dev.address, result.rssi, TransportType.BLE)
+                if (hasMesh || (rawName != null && (
+                        rawName.contains("Meshtastic", ignoreCase = true) ||
+                        rawName.contains("Mesh", ignoreCase = true)
+                    ))
+                ) {
+                    val displayName = rawName ?: "Meshtastic (${dev.address.takeLast(5)})"
+                    foundMap[dev.address] = DiscoveredDevice(displayName, dev.address, result.rssi, TransportType.BLE)
                     _devices.value = foundMap.values.sortedByDescending { it.rssi }
                 }
             }

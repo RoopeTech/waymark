@@ -35,6 +35,16 @@ class MeshtasticRepository(context: Context) {
     private val _messages = MutableStateFlow<List<MeshtasticProto.ChatMessage>>(emptyList())
     val messages = _messages.asStateFlow()
 
+    private val _mqttLog = MutableStateFlow<List<String>>(emptyList())
+    val mqttLog = _mqttLog.asStateFlow()
+
+    val mqttClient = MeshtasticMqttClient { topic, payload, retained ->
+        _mqttLog.update { (listOf("↓ $topic (${payload.size}B)") + it).take(50) }
+        scope.launch {
+            transport?.sendToRadio(MeshtasticProto.buildMqttProxyToRadio(topic, payload, retained))
+        }
+    }
+
     fun connectBle(address: String) {
         bleScanner.stopScan()
         startTransport(MeshtasticBleTransport(appContext, address))
@@ -139,6 +149,46 @@ class MeshtasticRepository(context: Context) {
             is MeshtasticProto.FromRadioEvent.ConfigComplete -> {
                 _connectionState.value = ConnectionState.CONNECTED
                 _statusBanner.value = "Meshtastic connected (${_nodes.value.size} nodes)"
+            }
+            is MeshtasticProto.FromRadioEvent.MqttProxyMsg -> {
+                val data = if (ev.data.isNotEmpty()) ev.data else ev.text.toByteArray(Charsets.UTF_8)
+                _mqttLog.update { (listOf("↑ ${ev.topic} (${data.size}B)") + it).take(50) }
+                mqttClient.publish(ev.topic, data, ev.retained)
+            }
+        }
+    }
+
+    fun applyMqttConfig(
+        enabled: Boolean,
+        address: String,
+        username: String,
+        password: String,
+        encryptionEnabled: Boolean,
+        rootTopic: String,
+        proxyToClientEnabled: Boolean
+    ) {
+        scope.launch {
+            val myNum = _myNodeNum.value
+            if (myNum != 0L) {
+                transport?.sendToRadio(
+                    MeshtasticProto.buildSetMqttModuleConfig(
+                        myNodeNum = myNum,
+                        enabled = enabled,
+                        address = address,
+                        username = username,
+                        password = password,
+                        encryptionEnabled = encryptionEnabled,
+                        rootTopic = rootTopic,
+                        proxyToClientEnabled = proxyToClientEnabled
+                    )
+                )
+                _statusBanner.value = "Sent MQTT config to node"
+            }
+            if (enabled && proxyToClientEnabled) {
+                val subTopic = "${rootTopic.trimEnd('/')}/2/e/#"
+                mqttClient.connect(address, 1883, username, password, subTopic)
+            } else {
+                mqttClient.disconnect()
             }
         }
     }
