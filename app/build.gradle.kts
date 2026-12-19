@@ -13,8 +13,8 @@ android {
         applicationId = "com.waymark.meshcore"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.1.0-beta6"
+        versionCode = 9
+        versionName = "1.1.0-beta7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
