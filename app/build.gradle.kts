@@ -13,8 +13,8 @@ android {
         applicationId = "com.waymark.meshcore"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.1.0-beta4"
+        versionCode = 7
+        versionName = "1.1.0-beta5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -24,6 +24,15 @@ android {
         outputs.all {
             val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
             output.outputFileName = "waymark-v${variant.versionName}-${variant.buildType.name}.apk"
+        }
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
         }
     }
 
