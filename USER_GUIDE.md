@@ -8,9 +8,9 @@
 
 Tap the **Connect** pill in the top-right corner of the **Home** screen to choose a transport:
 
-- **BLE (Bluetooth Low Energy):** Tap **Scan**, grant Bluetooth permissions if prompted, and tap your MeshCore / Cairn device. Waymark remembers your last device and automatically reconnects on launch and when the radio powers back on.
+- **BLE (Bluetooth Low Energy):** Tap **Scan**, grant Bluetooth permissions if prompted, and tap your MeshCore / Waymark device. Waymark remembers your last device and automatically reconnects on launch and when the radio powers back on.
 - **Wi-Fi TCP:** Enter one or more IP addresses (comma-separated, e.g. `192.168.4.1, 192.168.1.50`) and port `5000`. Waymark tries each address in turn.
-- **USB:** Connect a `-usb` MeshCore/Cairn build via USB OTG cable, tap **Refresh**, and select the serial device. Waymark also auto-connects when a USB radio is plugged in.
+- **USB:** Connect a `-usb` MeshCore/Waymark build via USB OTG cable, tap **Refresh**, and select the serial device. Waymark also auto-connects when a USB radio is plugged in.
 - **Sim:** Starts an interactive simulated node so you can explore every screen without hardware.
 
 ---

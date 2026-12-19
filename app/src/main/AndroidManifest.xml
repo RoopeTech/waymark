@@ -34,12 +34,12 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
-        android:name=".CairnApplication"
+        android:name=".WaymarkApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="Waymark"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Cairn"
+        android:theme="@style/Theme.Waymark"
         android:usesCleartextTraffic="true">
 
         <!-- Android Auto descriptor -->
@@ -68,13 +68,13 @@
 
         <!-- Foreground service for background BLE/TCP/USB mesh link -->
         <service
-            android:name=".service.CairnMeshService"
+            android:name=".service.WaymarkMeshService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
         <!-- Android Auto CarAppService -->
         <service
-            android:name=".auto.CairnCarAppService"
+            android:name=".auto.WaymarkCarAppService"
             android:exported="true"
             android:label="Waymark">
             <intent-filter>
@@ -123,8 +123,8 @@
             android:name=".auto.MessageReplyReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.cairn.meshcore.ACTION_REPLY" />
-                <action android:name="com.cairn.meshcore.ACTION_MARK_READ" />
+                <action android:name="com.waymark.meshcore.ACTION_REPLY" />
+                <action android:name="com.waymark.meshcore.ACTION_MARK_READ" />
             </intent-filter>
         </receiver>
     </application>

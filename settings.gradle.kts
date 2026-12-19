@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CairnAndroid"
+rootProject.name = "Waymark"
 include(":app")
