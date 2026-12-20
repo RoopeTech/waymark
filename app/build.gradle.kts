@@ -13,10 +13,22 @@ android {
         applicationId = "com.waymark.meshcore"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 10
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            val ciKeystore = System.getenv("WAYMARK_KEYSTORE_PATH")
+            if (!ciKeystore.isNullOrBlank() && file(ciKeystore).exists()) {
+                storeFile = file(ciKeystore)
+                storePassword = System.getenv("WAYMARK_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("WAYMARK_KEY_ALIAS")
+                keyPassword = System.getenv("WAYMARK_KEY_PASSWORD")
+            }
+        }
     }
 
     applicationVariants.all {
